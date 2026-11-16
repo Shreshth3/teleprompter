@@ -96,8 +96,9 @@ final class CameraController: NSObject {
 
         guard session.canAddOutput(movieOutput) else { return }
         session.addOutput(movieOutput)
+        // No stabilization: it zooms the saved video in, so it wouldn't match the preview.
         if let c = movieOutput.connection(with: .video), c.isVideoStabilizationSupported {
-            c.preferredVideoStabilizationMode = .standard
+            c.preferredVideoStabilizationMode = .off
         }
         configured = true
     }

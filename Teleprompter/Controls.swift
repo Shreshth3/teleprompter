@@ -32,6 +32,8 @@ struct RecordButton: View {
                     .frame(width: isRecording ? 30 : 60, height: isRecording ? 30 : 60)
             }
             .frame(width: 76, height: 76)
+            // Make the whole circle tappable, not just the ring and the red square (the gap between them was dead).
+            .contentShape(Circle())
             .animation(.easeInOut(duration: 0.2), value: isRecording)
         }
         .buttonStyle(.plain)
