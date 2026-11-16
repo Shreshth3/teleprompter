@@ -63,6 +63,7 @@ struct StoredSettings: Codable, Equatable {
     var countdown = true
     var autoScroll = true
     var mirrorVideo = false
+    var grid = true
     var boxes: [String: BoxSpot] = [:]
 
     static let sample = """
@@ -70,7 +71,7 @@ struct StoredSettings: Codable, Equatable {
 
     Tap these words to edit them. Double-tap to replace them with whatever you copied.
 
-    Tap the gear to pick a font and change the size.
+    Tap the gear to change the size.
 
     Hold and drag this box to move it. Drag the bottom-right corner to make it bigger or smaller.
 
@@ -100,6 +101,7 @@ struct StoredSettings: Codable, Equatable {
         countdown = (try? c.decode(Bool.self, forKey: .countdown)) ?? d.countdown
         autoScroll = (try? c.decode(Bool.self, forKey: .autoScroll)) ?? d.autoScroll
         mirrorVideo = (try? c.decode(Bool.self, forKey: .mirrorVideo)) ?? d.mirrorVideo
+        grid = (try? c.decode(Bool.self, forKey: .grid)) ?? d.grid
         boxes = (try? c.decode([String: BoxSpot].self, forKey: .boxes)) ?? d.boxes
     }
 }
@@ -120,6 +122,8 @@ final class SettingsStore {
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let saved = try? JSONDecoder().decode(StoredSettings.self, from: data) {
             s = saved
+            // Font, alignment and bold are no longer choices: always Lexend, left, not bold.
+            s.fontName = "Lexend"; s.align = .left; s.bold = false
         } else {
             s = StoredSettings()
         }

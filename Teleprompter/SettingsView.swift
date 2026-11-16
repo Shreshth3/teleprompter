@@ -23,13 +23,19 @@ struct SettingsView: View {
                     Text(readTimeText)
                 }
 
-                Section("Background") {
+                Section {
                     Picker("Background", selection: $store.s.background) {
                         Text("Camera").tag(BackgroundMode.camera)
                         Text("Black").tag(BackgroundMode.black)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
+                    Toggle("Grid", isOn: $store.s.grid)
+                        .accessibilityIdentifier("gridToggle")
+                } header: {
+                    Text("Background")
+                } footer: {
+                    Text("Grid lines help you line up the shot. They are not in the video.")
                 }
 
                 Section {
@@ -50,36 +56,9 @@ struct SettingsView: View {
                     Text("Words per minute. No top limit — type any number.")
                 }
 
-                Section("Font") {
-                    ForEach(FontOption.all) { f in
-                        Button {
-                            store.s.fontName = f.name
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(f.name).font(Font(f.uiFont(size: 22, bold: store.s.bold)))
-                                    Text(f.note).font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if f.name == store.font.name {
-                                    Image(systemName: "checkmark").foregroundStyle(.yellow).fontWeight(.bold)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-
                 Section("Text") {
                     LabeledSlider(title: "Size", value: $store.s.size, range: 16...110, step: 1) { "\(Int($0)) pt" }
                     LabeledSlider(title: "Line spacing", value: $store.s.lineSpacing, range: 1...2.2, step: 0.05) { String(format: "%.2f", $0) }
-                    Picker("Alignment", selection: $store.s.align) {
-                        Text("Left").tag(TextAlign.left)
-                        Text("Center").tag(TextAlign.center)
-                    }
-                    .pickerStyle(.segmented)
-                    Toggle("Bold", isOn: $store.s.bold)
                 }
 
                 Section("Box") {

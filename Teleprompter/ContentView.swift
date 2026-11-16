@@ -113,7 +113,11 @@ struct ContentView: View {
     @ViewBuilder private var background: some View {
         if store.s.background == .camera {
             Group {
-                if camera.isFake { FakeCameraView() } else { CameraPreview(camera: camera) }
+                if camera.isFake {
+                    FakeCameraView().overlay { if store.s.grid { GridLines() } }
+                } else {
+                    CameraPreview(camera: camera, showGrid: store.s.grid)
+                }
             }
             .frame(width: screen.width, height: screen.height)
             .overlay {
