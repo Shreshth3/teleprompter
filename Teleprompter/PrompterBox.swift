@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The see-through box with the scrolling words.
-/// Tap it to edit the words. Double-tap to paste your clipboard in. Hold and drag to move it.
+/// Tap it to edit the words. Double-tap to paste your clipboard in.
+/// Swipe up/down to scroll the words. Swipe sideways, or hold still for a moment and then drag, to move the box.
 /// Drag the corner to resize. Drag the right edge bar to jump around.
 struct PrompterBox: View {
     @Environment(SettingsStore.self) private var store
@@ -69,6 +70,14 @@ struct PrompterBox: View {
             }
 
             if !editing {
+                TouchPad(onTap: onTap, onDoubleTap: onDoubleTap,
+                         onHold: { dragging = $0 },
+                         onScroll: { engine.nudge(by: -$0) },
+                         onScrollStart: { engine.beginTouch() },
+                         onScrollEnd: { engine.endTouch(speed: -$0) },
+                         onMove: { t, done in dragging = !done; onMove(t, done) })
+                    .frame(width: size.width, height: size.height)
+
                 ScrubBar(engine: engine)
                     .frame(width: 30, height: max(20, size.height - 14 - 46))
                     .offset(x: size.width - 30, y: 14)
@@ -91,19 +100,6 @@ struct PrompterBox: View {
             RoundedRectangle(cornerRadius: corner)
                 .strokeBorder(dragging || editing ? Color.yellow.opacity(0.8) : Color.white.opacity(0.15),
                               lineWidth: dragging || editing ? 2 : 1)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: corner))
-        // While editing, these are switched off so taps go to the text instead.
-        .gesture(
-            SpatialTapGesture(count: 2).onEnded { _ in onDoubleTap() }
-                .exclusively(before: SpatialTapGesture().onEnded { v in onTap(v.location) }),
-            including: editing ? .subviews : .all
-        )
-        .gesture(
-            DragGesture(minimumDistance: 8, coordinateSpace: .global)
-                .onChanged { v in dragging = true; onMove(v.translation, false) }
-                .onEnded { v in dragging = false; onMove(v.translation, true) },
-            including: editing ? .subviews : .all
         )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("prompterBox")
@@ -202,6 +198,123 @@ private struct ScriptEditor: UIViewRepresentable {
                 tv.scrollRangeToVisible(tv.selectedRange)
             }
         }
+    }
+}
+
+/// Catches touches on the words and decides what you meant:
+/// - quick tap → edit, double tap → paste
+/// - drag that starts mostly up/down → scroll the words (with a flick that glides)
+/// - drag that starts mostly sideways → move the box
+/// - hold still ~0.3 s first, then drag any way → move the box (the border turns yellow when it's "picked up")
+private struct TouchPad: UIViewRepresentable {
+    var onTap: (CGPoint) -> Void
+    var onDoubleTap: () -> Void
+    var onHold: (Bool) -> Void
+    var onScroll: (CGFloat) -> Void          // how far the finger moved down since last time
+    var onScrollStart: () -> Void
+    var onScrollEnd: (CGFloat) -> Void       // finger speed down, points per second
+    var onMove: (CGSize, Bool) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView()
+        v.backgroundColor = .clear
+        v.isAccessibilityElement = true
+        v.accessibilityIdentifier = "touchPad"
+        let c = context.coordinator
+        let pan = HoldAwarePan(target: c, action: #selector(Coordinator.pan(_:)))
+        pan.maximumNumberOfTouches = 1
+        pan.onDown = { [weak c] in c?.skipTap = false }
+        pan.onHold = { [weak c] in c?.skipTap = true; c?.parent.onHold(true) }
+        pan.onLift = { [weak c] in c?.liftedWithoutDrag() }
+        let double = UITapGestureRecognizer(target: c, action: #selector(Coordinator.doubleTap(_:)))
+        double.numberOfTapsRequired = 2
+        let single = UITapGestureRecognizer(target: c, action: #selector(Coordinator.tap(_:)))
+        single.require(toFail: double)
+        [pan, double, single].forEach(v.addGestureRecognizer)
+        return v
+    }
+
+    func updateUIView(_ v: UIView, context: Context) { context.coordinator.parent = self }
+
+    final class Coordinator: NSObject {
+        var parent: TouchPad!
+        private enum Mode { case scroll, move }
+        private var mode: Mode?
+        private var lastY: CGFloat = 0
+        var skipTap = false                   // a long hold isn't a tap
+
+        @objc func tap(_ g: UITapGestureRecognizer) { if !skipTap { parent.onTap(g.location(in: g.view)) } }
+        @objc func doubleTap(_ g: UITapGestureRecognizer) { parent.onDoubleTap() }
+
+        func liftedWithoutDrag() { if mode == nil { parent.onHold(false) } }
+
+        @objc func pan(_ g: UIPanGestureRecognizer) {
+            let t = g.translation(in: nil)       // whole-screen space, so moving the box doesn't confuse it
+            switch g.state {
+            case .began:
+                let held = (g as? HoldAwarePan)?.wasHeld ?? false
+                mode = held || abs(t.x) > abs(t.y) * 1.2 ? .move : .scroll
+                if mode == .scroll {
+                    parent.onHold(false)
+                    parent.onScrollStart()
+                    parent.onScroll(t.y)
+                    lastY = t.y
+                } else {
+                    parent.onMove(CGSize(width: t.x, height: t.y), false)
+                }
+            case .changed:
+                if mode == .scroll {
+                    parent.onScroll(t.y - lastY)
+                    lastY = t.y
+                } else {
+                    parent.onMove(CGSize(width: t.x, height: t.y), false)
+                }
+            default:                              // ended / cancelled / failed
+                if mode == .scroll {
+                    parent.onScrollEnd(g.state == .ended ? g.velocity(in: nil).y : 0)
+                } else if mode == .move {
+                    parent.onMove(CGSize(width: t.x, height: t.y), true)
+                }
+                mode = nil
+            }
+        }
+    }
+}
+
+/// A normal drag recognizer that also remembers if the finger sat still for a moment before moving.
+private final class HoldAwarePan: UIPanGestureRecognizer {
+    static let holdTime: TimeInterval = 0.3
+    private(set) var wasHeld = false
+    var onDown: (() -> Void)?
+    var onHold: (() -> Void)?
+    var onLift: (() -> Void)?
+    private var timer: Timer?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesBegan(touches, with: event)
+        wasHeld = false
+        onDown?()
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: Self.holdTime, repeats: false) { [weak self] _ in
+            guard let self, self.state == .possible else { return }
+            self.wasHeld = true
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            self.onHold?()
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesMoved(touches, with: event)
+        if state != .possible { timer?.invalidate() }
+    }
+
+    override func reset() {
+        super.reset()
+        timer?.invalidate()
+        if wasHeld { onLift?() }
+        wasHeld = false
     }
 }
 
