@@ -40,6 +40,7 @@
 		B69ECFA1DEA4FA555BC3B2FB /* NunitoSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC39AB6A4AD955ABACAD943B /* NunitoSans-Regular.ttf */; };
 		BFA1E58F162638A2ACF3E852 /* Andika-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7D546C45772AD46668C544BA /* Andika-Regular.ttf */; };
 		BFA273489751269EC422BDF5 /* Lato-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F1B9F7A11D7E84D4C5B63AFF /* Lato-Regular.ttf */; };
+		CAA1455CA979F34A67C9CD25 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 21D5759D03C49764A16909FF /* PrivacyInfo.xcprivacy */; };
 		DD961AAE5A7CEC828EFA3769 /* TeleprompterUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42BD01B01F381300B85C25C /* TeleprompterUITests.swift */; };
 		F1C831E113799FCBFB1A96AE /* ScrollEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B28E5A41DD143FB66AFF59C /* ScrollEngine.swift */; };
 		F3DBECBBADCB3C97FDDDBF20 /* Lexend-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B952B35630125EFEEAC3EEFD /* Lexend-Bold.ttf */; };
@@ -63,6 +64,7 @@
 		1AA0914E53A0E76A1B861A61 /* Montserrat-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Regular.ttf"; sourceTree = "<group>"; };
 		1F8BD776A1003F40D919FC2A /* Montserrat-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Bold.ttf"; sourceTree = "<group>"; };
 		207601FA433006678D76EF2F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		21D5759D03C49764A16909FF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		30038B00DF4F5DE4F8BB9914 /* Lexend-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Lexend-Regular.ttf"; sourceTree = "<group>"; };
 		302C2DA7B7C2945B6CA20321 /* Teleprompter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Teleprompter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		32BEDDC9335A19808758ED30 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				32BEDDC9335A19808758ED30 /* ContentView.swift */,
 				3FEDD21F7AD41F3ED1E0EAC5 /* Controls.swift */,
 				207601FA433006678D76EF2F /* Info.plist */,
+				21D5759D03C49764A16909FF /* PrivacyInfo.xcprivacy */,
 				1543098F21A807AFBAF3A59B /* PrompterBox.swift */,
 				9B28E5A41DD143FB66AFF59C /* ScrollEngine.swift */,
 				F6DB24AF830979804D38C22A /* Settings.swift */,
@@ -285,6 +288,7 @@
 				B69ECFA1DEA4FA555BC3B2FB /* NunitoSans-Regular.ttf in Resources */,
 				76ACDC4060F757F8DA9F520C /* OpenSans-Bold.ttf in Resources */,
 				1A6892D2135FB5BD8CFED772 /* OpenSans-Regular.ttf in Resources */,
+				CAA1455CA979F34A67C9CD25 /* PrivacyInfo.xcprivacy in Resources */,
 				B428EACF4DE0CF1CD08A136B /* Roboto-Bold.ttf in Resources */,
 				6C5B00811242C7B12ACE0A6C /* Roboto-Regular.ttf in Resources */,
 				478F30A20CBED18890C6739C /* SourceSans3-Bold.ttf in Resources */,
@@ -359,7 +363,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shreshth.teleprompter;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -436,7 +440,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shreshth.teleprompter;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

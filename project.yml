@@ -23,12 +23,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.shreshth.teleprompter
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: Teleprompter/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
     info:
       path: Teleprompter/Info.plist
       properties:
         CFBundleDisplayName: Teleprompter
         UILaunchScreen:
           UIColorName: ""
+        ITSAppUsesNonExemptEncryption: false
         UIRequiresFullScreen: true
         UIStatusBarHidden: true
         CADisableMinimumFrameDurationOnPhone: true
